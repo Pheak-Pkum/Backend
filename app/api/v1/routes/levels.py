@@ -76,43 +76,69 @@ WORD_POOL: list[dict] = [
 
 LEVEL_CONFIGS: dict[int, dict] = {
     1: {
-        "title": "Level 1: Grade 1 Basics",
+        "title": "Level 1: Family & People (គ្រួសារ)",
         "difficulty": "Easy",
-        "grades": [1],
-        "pair_count": 9,   # Picks 9 random words out of 20 Grade 1 words (18 tiles)
-        "target_score": 900,
+        "word_ids": ["w_001", "w_004", "w_013", "w_014", "w_015", "w_016", "w_021", "w_022", "w_044", "w_045"],
+        "pair_count": 6,
+        "time_limit_seconds": 60,
+        "target_score": 600,
     },
     2: {
-        "title": "Level 2: Subscripts (ជើងព្យញ្ជនៈ)",
-        "difficulty": "Medium",
-        "grades": [2],
-        "pair_count": 9,   # Picks 9 random words out of 20 Grade 2 words (18 tiles)
-        "target_score": 900,
+        "title": "Level 2: Animals (សត្វ)",
+        "difficulty": "Easy",
+        "word_ids": ["w_005", "w_006", "w_017", "w_018", "w_019", "w_020", "w_027", "w_028", "w_030", "w_031"],
+        "pair_count": 7,
+        "time_limit_seconds": 60,
+        "target_score": 700,
     },
     3: {
-        "title": "Level 3: Mixed Challenge",
+        "title": "Level 3: Daily Life (ជីវភាពប្រចាំថ្ងៃ)",
+        "difficulty": "Medium",
+        "word_ids": ["w_002", "w_007", "w_008", "w_009", "w_010", "w_012", "w_029", "w_033", "w_034", "w_047", "w_051"],
+        "pair_count": 8,
+        "time_limit_seconds": 90,
+        "target_score": 800,
+    },
+    4: {
+        "title": "Level 4: Nature & Sky (ធម្មជាតិ)",
+        "difficulty": "Medium",
+        "word_ids": ["w_003", "w_011", "w_023", "w_025", "w_026", "w_032", "w_035", "w_036", "w_037", "w_038", "w_039", "w_040", "w_049", "w_050"],
+        "pair_count": 9,
+        "time_limit_seconds": 90,
+        "target_score": 900,
+    },
+    5: {
+        "title": "Level 5: Subscripts (ជើងព្យញ្ជនៈ)",
+        "difficulty": "Hard",
+        "grades": [2],
+        "pair_count": 10,
+        "time_limit_seconds": 120,
+        "target_score": 1000,
+    },
+    6: {
+        "title": "Level 6: Master Challenge (ពាក្យផ្សំ)",
         "difficulty": "Hard",
         "grades": [1, 2, 3],
-        "pair_count": 13,  # Picks 13 random words out of all 60 words (27 tiles)
-        "target_score": 1300,
+        "pair_count": 12,
+        "time_limit_seconds": 120,
+        "target_score": 1200,
     },
 }
 
 
 def _build_dynamic_level(level_id: int) -> LevelDetail:
     cfg = LEVEL_CONFIGS[level_id]
-    eligible_words = [w for w in WORD_POOL if w["grade"] in cfg["grades"]]
+    if "word_ids" in cfg:
+        eligible_words = [w for w in WORD_POOL if w["id"] in cfg["word_ids"]]
+    else:
+        eligible_words = [w for w in WORD_POOL if w["grade"] in cfg["grades"]]
+
     chosen_words = random.sample(eligible_words, k=cfg["pair_count"])
 
     tiles: list[TilePiece] = []
     for w in chosen_words:
         tiles.append(TilePiece(char=w["a"][0], is_dependent=w["a"][1]))
         tiles.append(TilePiece(char=w["b"][0], is_dependent=w["b"][1]))
-
-    # Pad Level 3 to 27 tiles (3 full rows of 9)
-    if level_id == 3 and len(tiles) == 26:
-        bonus_word = random.choice(eligible_words)
-        tiles.append(TilePiece(char=bonus_word["a"][0], is_dependent=bonus_word["a"][1]))
 
     random.shuffle(tiles)
 
@@ -121,8 +147,9 @@ def _build_dynamic_level(level_id: int) -> LevelDetail:
         title=cfg["title"],
         difficulty=cfg["difficulty"],
         piece_count=len(tiles),
+        time_limit_seconds=cfg["time_limit_seconds"],
         grid_columns=9,
-        max_add_rows=3,
+        max_add_rows=1,
         target_score=cfg["target_score"],
         tiles=tiles,
     )
@@ -130,18 +157,16 @@ def _build_dynamic_level(level_id: int) -> LevelDetail:
 
 @router.get("", response_model=list[LevelSummary])
 def list_levels() -> list[LevelSummary]:
-    summaries: list[LevelSummary] = []
-    for lvl_id, cfg in LEVEL_CONFIGS.items():
-        piece_count = 27 if lvl_id == 3 else cfg["pair_count"] * 2
-        summaries.append(
-            LevelSummary(
-                id=lvl_id,
-                title=cfg["title"],
-                difficulty=cfg["difficulty"],
-                piece_count=piece_count,
-            )
+    return [
+        LevelSummary(
+            id=lvl_id,
+            title=cfg["title"],
+            difficulty=cfg["difficulty"],
+            piece_count=cfg["pair_count"] * 2,
+            time_limit_seconds=cfg["time_limit_seconds"],
         )
-    return summaries
+        for lvl_id, cfg in LEVEL_CONFIGS.items()
+    ]
 
 
 @router.get("/words", response_model=list[WordEntry])
