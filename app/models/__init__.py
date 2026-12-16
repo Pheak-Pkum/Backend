@@ -1,3 +1,4 @@
 from app.models.level import Level, WordPiece
+from app.models.user import GameResult, User
 
-__all__ = ["Level", "WordPiece"]
+__all__ = ["GameResult", "Level", "User", "WordPiece"]

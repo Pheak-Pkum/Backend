@@ -24,11 +24,13 @@ def test_health_endpoint() -> None:
     assert response.json() == {"status": "ok"}
 
 
-def test_levels_endpoint_returns_empty_list_until_content_is_added() -> None:
+def test_levels_endpoint_lists_the_playable_levels() -> None:
     response = _get("/api/v1/levels")
 
     assert response.status_code == 200
-    assert response.json() == []
+    levels = response.json()
+    assert [level["id"] for level in levels] == [1, 2, 3, 4, 5, 6]
+    assert all(level["piece_count"] > 0 for level in levels)
 
 
 def test_local_flutter_web_origin_is_allowed_by_cors() -> None:
