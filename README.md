@@ -16,6 +16,12 @@ pytest
 
 Interactive API documentation is available at `http://127.0.0.1:8000/docs`.
 
+## Integration testing
+
+- `tests/test_integration_flow.py` follows one player through the app (register, play, save, stats, progress, leaderboard, refresh, logout) and checks that every response has the fields and types the Flutter models read. It also checks that every generated board can be cleared with the words from `/levels/words`. It runs with the rest of `pytest`.
+- `scripts/smoke_test.py` runs the same journey against a running server over real HTTP, including the CORS header Flutter web needs: `python scripts/smoke_test.py`, or `--base-url http://<host>:8000/api/v1` for another machine. It creates a throwaway player on each run.
+- `docs/integration-test-checklist.md` is the manual checklist for the app screens.
+
 ## API
 
 All routes live under `/api/v1`. Routes marked **auth** need an `Authorization: Bearer <access_token>` header.
