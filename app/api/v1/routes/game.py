@@ -41,6 +41,12 @@ def submit_result(
         )
     )
 
+    stars_earned = (
+        payload.stars_earned
+        if payload.is_completed and 1 <= payload.stars_earned <= 3
+        else calculate_stars(words_matched, payload.total_words)
+    )
+
     result = GameResult(
         user_id=user.id,
         level_id=payload.level_id,
@@ -50,7 +56,7 @@ def submit_result(
         total_words=payload.total_words,
         is_completed=payload.is_completed,
         is_target_reached=score >= config["target_score"],
-        stars_earned=calculate_stars(words_matched, payload.total_words),
+        stars_earned=stars_earned,
         xp_earned=calculate_xp(score, words_matched),
     )
     db.add(result)

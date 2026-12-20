@@ -10,7 +10,7 @@ class GameResultIn(BaseModel):
     is_completed: bool = False
     # Accepted for client compatibility; the server recomputes all three values.
     is_target_reached: bool = False
-    stars_earned: int = 0
+    stars_earned: int = Field(default=0, ge=0, le=3)
     xp_earned: int = 0
 
 
