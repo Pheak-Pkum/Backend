@@ -32,4 +32,4 @@ jobs:
 
       - name: Run pytest (if tests/ exists)
         run: |
-          if [ -d "tests" ]; then pytest -q; else echo "No tests/ folder yet, skipping pytest."; fi
+          if [ -d "tests" ]; then python -m pytest -q; else echo "No tests/ folder yet, skipping pytest."; fi
