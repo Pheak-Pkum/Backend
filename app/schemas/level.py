@@ -2,8 +2,11 @@ from pydantic import BaseModel
 
 
 class TilePiece(BaseModel):
+    id: int = 0
     char: str
     is_dependent: bool = False
+    word_id: str = ""
+    pair_key: str = ""
 
 
 class WordEntry(BaseModel):

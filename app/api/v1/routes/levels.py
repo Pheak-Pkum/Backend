@@ -136,9 +136,25 @@ def _build_dynamic_level(level_id: int) -> LevelDetail:
     chosen_words = random.sample(eligible_words, k=cfg["pair_count"])
 
     tiles: list[TilePiece] = []
-    for w in chosen_words:
-        tiles.append(TilePiece(char=w["a"][0], is_dependent=w["a"][1]))
-        tiles.append(TilePiece(char=w["b"][0], is_dependent=w["b"][1]))
+    for tile_index, w in enumerate(chosen_words):
+        tiles.append(
+            TilePiece(
+                id=tile_index * 2,
+                char=w["a"][0],
+                is_dependent=w["a"][1],
+                word_id=w["id"],
+                pair_key=w["id"],
+            )
+        )
+        tiles.append(
+            TilePiece(
+                id=tile_index * 2 + 1,
+                char=w["b"][0],
+                is_dependent=w["b"][1],
+                word_id=w["id"],
+                pair_key=w["id"],
+            )
+        )
 
     random.shuffle(tiles)
 
