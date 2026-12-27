@@ -8,6 +8,8 @@ from app.db.session import get_db
 from app.models import GameResult, User
 from app.schemas.game import GameResultIn, GameResultOut
 from app.services.progress import calculate_stars, calculate_xp, stats_for_user
+from app.schemas.game import GuestMergeIn, GuestMergeOut
+from app.services.guest_merge import merge_guest_progress
 
 router = APIRouter()
 
@@ -80,3 +82,12 @@ def submit_result(
         next_level_unlocked=unlocked,
         stats=stats_for_user(db, user.id),
     )
+
+
+@router.post("/merge-guest", response_model=GuestMergeOut)
+def post_merge_guest(
+    payload: GuestMergeIn,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return merge_guest_progress(db, current_user, payload)

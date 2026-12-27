@@ -1,6 +1,5 @@
 from pydantic import BaseModel, Field
 
-
 class GameResultIn(BaseModel):
     level_id: int
     score: int = Field(ge=0)
@@ -65,3 +64,15 @@ class LeaderboardEntry(BaseModel):
     level: int
     xp: int
     avatar_url: str | None = None
+
+
+class GuestMergeIn(BaseModel):
+    guest_id: str = Field(min_length=8, max_length=64)
+    results: list[GameResultIn] = Field(default_factory=list)
+
+
+class GuestMergeOut(BaseModel):
+    guest_id: str
+    merged_count: int
+    skipped_already_merged: bool = False
+    stats: UserStats
