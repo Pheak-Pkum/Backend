@@ -76,3 +76,15 @@ class GuestMergeOut(BaseModel):
     merged_count: int
     skipped_already_merged: bool = False
     stats: UserStats
+
+
+class GuestResultIn(BaseModel):
+    guest_id: str
+    level_id: int
+    score: int = 0
+    stars_earned: int = 0
+    words_matched: int = 0
+    total_words: int = 0
+    time_spent_seconds: int = 0
+    is_completed: bool = False
+    is_target_reached: bool = False
